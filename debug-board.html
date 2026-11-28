@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Waybill board debug</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="game" id="app">
+  <div class="topbar">
+    <h1 class="display wordmark">Board debug</h1>
+    <label class="small muted">Map <select class="select" id="mapSel"></select></label>
+    <label class="small"><input type="checkbox" id="lens" checked> lengths</label>
+    <label class="small"><input type="checkbox" id="sel"> selection mode</label>
+    <label class="small"><input type="checkbox" id="claims" checked> fake claims</label>
+  </div>
+  <div id="board"></div>
+  <p class="muted small" id="info"></p>
+  <div class="row" id="legend"></div>
+  <div class="wbs" id="wbs"></div>
+</div>
+<script type="module">
+import { MAPS, MAP_IDS, getMap } from './js/maps/index.js';
+import { createBoard } from './js/board.js';
+import { consignChip, waybillCard, handRow, marketSlot } from './js/cards.js';
+
+const params = new URLSearchParams(location.search);
+const id = MAP_IDS.includes(params.get('map')) ? params.get('map') : MAP_IDS[0];
+const map = getMap(id);
+const $ = (s) => document.getElementById(s);
+
+const sel = $('mapSel');
+for (const m of MAP_IDS) { const o = document.createElement('option'); o.value = m; o.textContent = MAPS[m].name; o.selected = m === id; sel.appendChild(o); }
+sel.onchange = () => { params.set('map', sel.value); location.search = params.toString(); };
+
+const names = ['Asha', 'Bo', 'Cy', 'Dee', 'Eli'];
+const board = createBoard($('board'), map, {
+  seatNames: names,
+  onRouteClick: (rid) => { selected = selected === rid ? null : rid; info(`click ${rid}`); render(); },
+  onRouteHover: (rid) => { if (rid) info(`hover ${rid}`); },
+});
+window.board = board;
+let selected = null;
+
+// fake claims: every 4th route to seats 0..3, close the partner of claimed doubles
+const ownership = {};
+const closed = [];
+map.routes.forEach((r, i) => { if (i % 4 === 1) ownership[r.id] = (i >> 2) % Math.min(5, map.players.max + 1); });
+for (const r of map.routes) if (r.pair && ownership[r.id] !== undefined)
+  for (const o of map.routes) if (o.pair === r.pair && o.id !== r.id && ownership[o.id] === undefined) closed.push(o.id);
+const wb = map.waybills[0];
+const preview = map.routes.filter((r) => ownership[r.id] === undefined && !closed.includes(r.id)).slice(0, 4).map((r) => r.id);
+
+function info(t) { $('info').textContent = `${map.name}: ${map.stations.length} stations, ${map.routes.length} routes. ${t || ''}`; }
+function render() {
+  const open = map.routes.filter((r) => ownership[r.id] === undefined && !closed.includes(r.id));
+  board.update({
+    ownership: $('claims').checked ? ownership : {},
+    closed: $('claims').checked ? closed : [],
+    selectable: $('sel').checked ? open.filter((_, i) => i % 2 === 0).map((r) => r.id) : undefined,
+    selectedRouteId: selected,
+    highlightStations: wb ? [wb.from, wb.to] : [],
+    previewPathRouteIds: preview,
+    showLengths: $('lens').checked,
+  });
+}
+for (const c of ['lens', 'sel', 'claims']) $(c).onchange = render;
+render(); info('');
+
+for (let k = 0; k < 9; k++) $('legend').appendChild(consignChip(k, { count: k + 1, name: true }));
+$('legend').appendChild(handRow([2, 0, 1, 0, 0, 3, 0, 0, 1], { selected: 5, onPick: () => {} }));
+const mk = document.createElement('div'); mk.className = 'market-row';
+[0, 4, 8].forEach((k, i) => mk.appendChild(marketSlot(k, { index: i, ok: i === 1, onClick: () => {} })));
+$('legend').appendChild(mk);
+for (const w of map.waybills.slice(0, 3)) $('wbs').appendChild(waybillCard(w, map, { onClick: () => {}, state: w === wb ? 'done' : '' }));
+</script>
+</body>
+</html>

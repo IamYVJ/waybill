@@ -1,0 +1,15 @@
+{
+  "name": "waybill",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static browser implementation of Waybill, an original route-claiming game for two to five players: one screen, against bots, or peer-to-peer.",
+  "scripts": {
+    "test": "node scripts/test-rules.mjs && node scripts/validate-maps.mjs && node scripts/test-engine.mjs && node scripts/test-bots.mjs",
+    "test:full": "node scripts/test-engine.mjs --full",
+    "maps": "node scripts/validate-maps.mjs",
+    "icons": "node scripts/gen-icons.js",
+    "serve": "python -m http.server 8000"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0E1118" />
+  <meta name="description" content="Waybill: claim routes between stations, collect consignments, and complete your waybills. 2–5 players on one screen, against bots, or peer-to-peer. No accounts, no server." />
+  <title>Waybill — Claim Routes, Complete Waybills</title>
+
+  <!-- PWA manifest (relative path for GitHub Pages subpaths). -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <!-- Fonts. Preconnect + Google Fonts; the service worker caches the served
+       font files so the offline shell still renders correctly. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-root"></div>
+
+  <!-- Fine print. Deliberately OUTSIDE #app: the renderer patches #app on every
+       state change, and a footer inside it would not survive the first one.
+       Its behaviour lives in js/site-footer.js, which is NOT part of main.js's
+       import graph, so the "Clear cache & reload" escape hatch still works
+       when a half-applied cache has broken main.js. -->
+  <footer class="site-foot">
+    <p class="visitor-counter" hidden>
+      <span id="visitor-count" class="visitor-count">—</span> visitors
+    </p>
+    <button type="button" id="clear-cache" class="cache-reset">Clear cache &amp; reload</button>
+  </footer>
+
+  <!-- Screen-reader announcements. Deliberately OUTSIDE #app: a live region
+       only fires when text changes inside a node that was already in the
+       document, and #app is patched on every render. -->
+  <div id="announce" class="sr-only" role="status" aria-live="polite"></div>
+  <noscript>This game requires JavaScript to run.</noscript>
+
+  <!-- PeerJS, for the online (peer-to-peer) mode only. A plain script tag from
+       a PINNED version on a CDN, deliberately not an npm dependency:
+       package.json has no `dependencies` key and there is no build step to
+       bundle one. js/net.js reads it off window.Peer lazily and throws a
+       readable error if it is missing (an offline first load, or a blocked
+       CDN), so the two local modes never depend on it.
+
+       `defer`, so a slow CDN cannot block parsing. A module script is deferred
+       too and all deferred scripts run in document order, so this one has run
+       before main.js does. The service worker caches it best-effort
+       (EXTERNAL in sw.js, never SHELL).
+
+       integrity pins the exact bytes (sha384 of peerjs@1.5.4's
+       dist/peerjs.min.js); SRI on a cross-origin script needs a CORS fetch,
+       hence crossorigin="anonymous". Changing the pinned version means
+       regenerating this hash. -->
+  <script
+    src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"
+    integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR"
+    crossorigin="anonymous"
+    defer
+  ></script>
+
+  <script type="module" src="./js/main.js"></script>
+  <script type="module" src="./js/site-footer.js"></script>
+
+  <!-- Analytics beacon. Shared GoatCounter site across projects on purpose:
+       counts are per-path, so this project separates itself via its own
+       pathname. Not precached and not routed by sw.js, because a beacon
+       answered from cache would record nothing. -->
+  <!-- Invite links (?room=CODE) must not file each room as its own page.
+       count.js is async and may read the URL before main.js strips ?room=,
+       so drop that one parameter from whatever path it would record. Must
+       be a classic inline script placed before the beacon, so it exists
+       before count.js runs. Other query parameters are recorded as before. -->
+  <script>
+    window.goatcounter = {
+      path: function (p) {
+        try {
+          var u = new URL(p, location.origin);
+          u.searchParams.delete('room');
+          return u.pathname + u.search;
+        } catch (_) { return p; }
+      }
+    };
+  </script>
+  <script data-goatcounter="https://yvj.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

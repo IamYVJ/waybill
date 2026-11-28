@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Waybill">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="0%" r="90%">
+      <stop offset="0" stop-color="#191F2E"/>
+      <stop offset="1" stop-color="#0E1118"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#g)"/>
+  <g transform="rotate(-45 256 256)" fill="#8FA8F0">
+    <rect x="154.18" y="232" width="56.577980000000004" height="48" rx="11"/>
+    <rect x="227.72798" y="232" width="56.54404" height="48" rx="11"/>
+    <rect x="301.24202" y="232" width="56.57798000000002" height="48" rx="11"/>
+  </g>
+  <g fill="none" stroke="#EEECE6" stroke-width="15">
+    <circle cx="140" cy="372" r="38.5"/><circle cx="372" cy="140" r="38.5"/>
+  </g>
+  <g fill="#EEECE6"><circle cx="140" cy="372" r="16"/><circle cx="372" cy="140" r="16"/></g>
+</svg>

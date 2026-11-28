@@ -1,0 +1,67 @@
+// Ring: 12 stations on a circle (r=270 around 500,320) plus 4 parallel chords.
+// Waybill values equal the shortest path (checked by scripts/validate-maps.mjs).
+
+const S = (id, name, x, y, label) => ({ id, name, x, y, label });
+const R = (id, from, to, length, colour, pair = null) => ({ id, from, to, length, colour, pair });
+const W = (id, from, to, value) => ({ id, from, to, value });
+
+export default Object.freeze({
+  id: 'ring',
+  name: 'Ring',
+  kind: 'geometric',
+  viewBox: [0, 0, 1000, 640],
+  players: { min: 2, max: 4, best: [2, 3] },
+  wagons: 22,
+  palette: [0, 1, 2, 3, 4, 5, 6, 7],
+  stations: [
+    S('r0', 'Ring 1', 500, 50, 'n'),
+    S('r1', 'Ring 2', 635, 86, 'ne'),
+    S('r2', 'Ring 3', 734, 185, 'ne'),
+    S('r3', 'Ring 4', 770, 320, 'e'),
+    S('r4', 'Ring 5', 734, 455, 'se'),
+    S('r5', 'Ring 6', 635, 554, 'se'),
+    S('r6', 'Ring 7', 500, 590, 's'),
+    S('r7', 'Ring 8', 365, 554, 'sw'),
+    S('r8', 'Ring 9', 266, 455, 'sw'),
+    S('r9', 'Ring 10', 230, 320, 'w'),
+    S('r10', 'Ring 11', 266, 185, 'nw'),
+    S('r11', 'Ring 12', 365, 86, 'nw'),
+  ],
+  routes: [
+    R('q0', 'r0', 'r1', 4, 0),
+    R('q1', 'r1', 'r2', 4, 1),
+    R('q2', 'r2', 'r3', 4, 2, 'p1'),
+    R('q2b', 'r2', 'r3', 4, 3, 'p1'),
+    R('q3', 'r3', 'r4', 4, 4),
+    R('q4', 'r4', 'r5', 4, 5),
+    R('q5', 'r5', 'r6', 4, 6),
+    R('q6', 'r6', 'r7', 4, 7, 'p2'),
+    R('q6b', 'r6', 'r7', 4, 0, 'p2'),
+    R('q7', 'r7', 'r8', 4, 1),
+    R('q8', 'r8', 'r9', 4, 2),
+    R('q9', 'r9', 'r10', 4, 3),
+    R('q10', 'r10', 'r11', 4, 4, 'p3'),
+    R('q10b', 'r10', 'r11', 4, 5, 'p3'),
+    R('q11', 'r11', 'r0', 4, 6),
+    R('c1', 'r1', 'r11', 3, null),
+    R('c2', 'r2', 'r10', 4, 7),
+    R('c3', 'r4', 'r8', 4, 0),
+    R('c4', 'r5', 'r7', 3, null),
+  ],
+  waybills: [
+    W('w1', 'r0', 'r7', 20),
+    W('w2', 'r5', 'r9', 11),
+    W('w3', 'r8', 'r11', 12),
+    W('w4', 'r1', 'r4', 12),
+    W('w5', 'r6', 'r10', 16),
+    W('w6', 'r3', 'r9', 12),
+    W('w7', 'r2', 'r8', 12),
+    W('w8', 'r3', 'r11', 11),
+    W('w9', 'r1', 'r5', 16),
+    W('w10', 'r0', 'r6', 24),
+    W('w11', 'r4', 'r10', 12),
+    W('w12', 'r2', 'r7', 15),
+    W('w13', 'r0', 'r9', 12),
+    W('w14', 'r7', 'r11', 16),
+  ],
+});
